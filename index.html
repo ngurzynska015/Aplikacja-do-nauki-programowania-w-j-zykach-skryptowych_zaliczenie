@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Nauka Python i JavaScript</title>
+</head>
+<body>
+
+<h1>Prosta aplikacja do nauki języków skryptowych</h1>
+
+<select id="language">
+  <option value="python">Python</option>
+  <option value="javascript">JavaScript</option>
+</select>
+
+<button onclick="loadTasks()">Wczytaj zadania</button>
+
+<div id="tasks"></div>
+
+<p id="result"></p>
+
+<script>
+let allTasks = [];
+
+async function loadTasks() {
+  const response = await fetch("/api/tasks");
+  allTasks = await response.json();
+
+  const lang = document.getElementById("language").value;
+  const tasks = allTasks.filter(t => t.language === lang);
+
+  const container = document.getElementById("tasks");
+  container.innerHTML = "";
+
+  tasks.forEach(task => {
+    const div = document.createElement("div");
+    div.innerHTML = `
+      <p><b>${task.question}</b></p>
+      ${task.answers.map(a =>
+        `<label>
+          <input type="radio" name="${task.id}" value="${a}">
+          ${a}
+        </label><br>`
+      ).join("")}
+      <br>
+      <button onclick="checkAnswer('${task.id}', '${task.correct}')">Sprawdź</button>
+      <hr>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function checkAnswer(id, correct) {
+  const checked = document.querySelector(`input[name="${id}"]:checked`);
+  const result = document.getElementById("result");
+
+  if (!checked) {
+    result.textContent = "Wybierz odpowiedź!";
+    return;
+  }
+
+  if (checked.value === correct) {
+    result.textContent = "✅ Poprawna odpowiedź";
+  } else {
+    result.textContent = "❌ Błędna odpowiedź";
+  }
+}
+</script>
+
+</body>
+</html>
