@@ -3,7 +3,6 @@ from flask import Flask, jsonify, send_file
 
 app = Flask(__name__)
 
-# Zadania wpisane "na sztywno" – najprostsze rozwiązanie
 TASKS = [
     {
         "id": "py1",
@@ -45,4 +44,5 @@ def get_tasks():
 
 if __name__ == "__main__":
     app.run(debug=True)
+
 
